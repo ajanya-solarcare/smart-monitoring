@@ -1,8 +1,8 @@
 {
   "title": "SMART MONITORING \u2014 Commercial Solar Production & Efficiency",
   "organization": "Solar Care",
-  "snapshot": "26 Dec 2026, 12:49 PM IST",
-  "snapshot_note": "Growatt captured 26 Dec 2026, 12:10 IST; Deye Cloud and Solarman captured 26 Dec 2026, 12:49 IST.",
+  "snapshot": "26 Dec 2026, 4:23 PM IST",
+  "snapshot_note": "Growatt captured 26 Dec 2026, 16:20 IST (inverter upload ~15:50 IST); Deye Cloud and Solarman captured 26 Dec 2026, 16:23 IST.",
   "benchmark_site": "tradehouse15kw",
   "months": [
     "Jan",
@@ -29,11 +29,11 @@
       "capacity_kwp": 100.0,
       "inverter_model": "MAX 100KTL3-X LV",
       "status": "Online",
-      "last_update": "2026-12-26 12:08 IST",
-      "current_power_kw": 32.8,
-      "today_kwh": 100.1,
-      "dec_2026_kwh": 5960.1,
-      "total_kwh": 315344.1,
+      "last_update": "2026-12-26 15:48:51 IST",
+      "current_power_kw": 9.95,
+      "today_kwh": 184.2,
+      "dec_2026_kwh": 6044.2,
+      "total_kwh": 315428.9,
       "monthly_2026_kwh": {
         "Jan": 9479.0,
         "Feb": 5913.3,
@@ -46,10 +46,10 @@
         "Sep": 10609.4,
         "Oct": 9055.3,
         "Nov": 6541.5,
-        "Dec": 5960.1
+        "Dec": 6044.2
       },
-      "unread_faults": 13,
-      "fault_summary": "Latest: Error 302 No AC Connection (24 Dec 07:56); 3x Error 304 AC F Outrange in Nov; repeated Error 302 in Sep-Oct."
+      "unread_faults": 14,
+      "fault_summary": "NEW since 12:15 IST: Error 302 No AC Connection at 15:38:46 IST today. Earlier: Error 302 (24 Dec 07:56); 3x Error 304 AC F Outrange in Nov; repeated Error 302 in Sep-Oct."
     },
     {
       "id": "tradehouse15kw",
@@ -61,11 +61,11 @@
       "capacity_kwp": 15.0,
       "inverter_model": "MOD 15KTL3-X",
       "status": "Online",
-      "last_update": "2026-12-26 12:08 IST",
-      "current_power_kw": 9.73,
-      "today_kwh": 33.1,
-      "dec_2026_kwh": 1764.5,
-      "total_kwh": 27945.4,
+      "last_update": "2026-12-26 15:48:26 IST",
+      "current_power_kw": 1.62,
+      "today_kwh": 59.4,
+      "dec_2026_kwh": 1790.8,
+      "total_kwh": 27971.7,
       "monthly_2026_kwh": {
         "Jan": 1917.1,
         "Feb": 1866.3,
@@ -78,10 +78,10 @@
         "Sep": 2386.7,
         "Oct": 2193.1,
         "Nov": 2017.0,
-        "Dec": 1764.5
+        "Dec": 1790.8
       },
       "unread_faults": 2,
-      "fault_summary": "Error 300 AC V Outrange (21 Nov), Error 302 No AC Connection (3 Nov). None in Dec."
+      "fault_summary": "No new faults since 12:15 IST (none today). Earlier: Error 300 AC V Outrange (21 Nov), Error 302 No AC Connection (3 Nov)."
     },
     {
       "id": "Rims varam",
@@ -113,7 +113,7 @@
         "Dec": 1001.8
       },
       "unread_faults": 0,
-      "fault_summary": "Offline since 21 Dec 2026 09:43 IST (~5 days). 2026 output ~50% of 2024-2025.",
+      "fault_summary": "Still offline since 21 Dec 2026 09:43 IST (~5 days). No new faults since 12:15 IST. 2026 output ~50% of 2024-2025.",
       "yearly_comparison_kwh": {
         "2024": 24040,
         "2025": 25006,
@@ -130,11 +130,11 @@
       "capacity_kwp": 15.0,
       "inverter_model": "MOD 15KTL3-X2(Pro)",
       "status": "Online",
-      "last_update": "2026-12-26 12:12 IST",
-      "current_power_kw": 5.3,
-      "today_kwh": 19.4,
-      "dec_2026_kwh": 1139.7,
-      "total_kwh": 13787.0,
+      "last_update": "2026-12-26 15:50:18 IST",
+      "current_power_kw": 1.54,
+      "today_kwh": 34.4,
+      "dec_2026_kwh": 1154.7,
+      "total_kwh": 13802.0,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -147,10 +147,10 @@
         "Sep": 1797.7,
         "Oct": 1440.6,
         "Nov": 1344.3,
-        "Dec": 1139.7
+        "Dec": 1154.7
       },
-      "unread_faults": 28,
-      "fault_summary": "7x Error 302 No AC Connection in Dec (5, 7, 8, 10, 11, 13, 19 Dec)."
+      "unread_faults": 29,
+      "fault_summary": "NEW since 12:15 IST: Error 302 No AC Connection at 14:12:20 IST today. Earlier: 7x Error 302 in Dec (5, 7, 8, 10, 11, 13, 19 Dec)."
     },
     {
       "id": "aptaveda15kw3",
@@ -162,11 +162,11 @@
       "capacity_kwp": 15.0,
       "inverter_model": "MOD 15KTL3-X2(Pro)",
       "status": "Online",
-      "last_update": "2026-12-26 12:10 IST",
-      "current_power_kw": 7.1,
-      "today_kwh": 29.9,
-      "dec_2026_kwh": 1411.7,
-      "total_kwh": 17110.5,
+      "last_update": "2026-12-26 15:50:05 IST",
+      "current_power_kw": 1.84,
+      "today_kwh": 44.7,
+      "dec_2026_kwh": 1429.8,
+      "total_kwh": 17128.6,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -179,10 +179,10 @@
         "Sep": 2190.4,
         "Oct": 1749.8,
         "Nov": 1658.3,
-        "Dec": 1411.7
+        "Dec": 1429.8
       },
-      "unread_faults": 33,
-      "fault_summary": "7x Error 302 No AC Connection in Dec on same dates as aptaveda15kw5."
+      "unread_faults": 34,
+      "fault_summary": "NEW since 12:15 IST: Error 302 No AC Connection at 14:12:35 IST today (same time as aptaveda15kw5). Earlier: 7x Error 302 in Dec on same dates as aptaveda15kw5."
     },
     {
       "id": "Sharpline motors",
@@ -194,11 +194,11 @@
       "capacity_kwp": 50.0,
       "inverter_model": null,
       "status": "Online",
-      "last_update": "2026-12-26 12:44 IST",
-      "current_power_kw": 28.54,
-      "today_kwh": 97.9,
-      "dec_2026_kwh": 5388.3,
-      "total_kwh": 41160.0,
+      "last_update": "2026-12-26 16:19 IST",
+      "current_power_kw": 7.37,
+      "today_kwh": 187.7,
+      "dec_2026_kwh": 5478.1,
+      "total_kwh": 41250.0,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -211,11 +211,11 @@
         "Sep": 7139.4,
         "Oct": 6378.3,
         "Nov": 6280.2,
-        "Dec": 5388.3
+        "Dec": 5478.1
       },
       "unread_faults": 0,
       "fault_summary": "No active alerts.",
-      "ytd_2026_kwh": 36512.3
+      "ytd_2026_kwh": 36602.1
     },
     {
       "id": "Jijiish25kw",
@@ -227,11 +227,11 @@
       "capacity_kwp": 25.0,
       "inverter_model": null,
       "status": "Online",
-      "last_update": "2026-12-26 12:49 IST",
-      "current_power_kw": 17.66,
-      "today_kwh": 57.7,
-      "dec_2026_kwh": 2478.4,
-      "total_kwh": 2478.4,
+      "last_update": "2026-12-26 16:23 IST",
+      "current_power_kw": 4.92,
+      "today_kwh": 105.2,
+      "dec_2026_kwh": 2520.5,
+      "total_kwh": 2530.0,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -244,11 +244,11 @@
         "Sep": null,
         "Oct": null,
         "Nov": null,
-        "Dec": 2478.4
+        "Dec": 2520.5
       },
       "unread_faults": 0,
       "fault_summary": "No active alerts. Newly commissioned 3 Dec 2026.",
-      "ytd_2026_kwh": 2478.4
+      "ytd_2026_kwh": 2520.5
     },
     {
       "id": "Oxy india",
@@ -280,7 +280,7 @@
         "Dec": 2862.4
       },
       "unread_faults": 0,
-      "fault_summary": "Offline since 23 Dec 2026 13:21 IST (~3 days). Portal shows stale 24.07 kW / 97.5 kWh from last online day.",
+      "fault_summary": "Offline since 23 Dec 2026 13:21 IST (~3 days). Portal still shows stale 24.07 kW / 97.5 kWh from last online day; live power and today treated as 0.",
       "ytd_2026_kwh": 21932.0
     },
     {
@@ -293,11 +293,11 @@
       "capacity_kwp": 33.0,
       "inverter_model": null,
       "status": "Online",
-      "last_update": "2026-12-26 12:49 IST",
-      "current_power_kw": 18.96,
-      "today_kwh": 60.5,
-      "dec_2026_kwh": 3217.8,
-      "total_kwh": 62520.0,
+      "last_update": "2026-12-26 16:22 IST",
+      "current_power_kw": 4.59,
+      "today_kwh": 108.1,
+      "dec_2026_kwh": 3263.8,
+      "total_kwh": 62570.0,
       "monthly_2026_kwh": {
         "Jan": 4059.7,
         "Feb": 3707.9,
@@ -310,11 +310,11 @@
         "Sep": 4513.9,
         "Oct": 351.3,
         "Nov": 3220.9,
-        "Dec": 3217.8
+        "Dec": 3263.8
       },
       "unread_faults": 0,
       "fault_summary": "Online. Sharp dip in Oct 2026 (351.3 kWh vs ~3,200\u20134,500 kWh typical).",
-      "ytd_2026_kwh": 39235.3
+      "ytd_2026_kwh": 39281.3
     }
   ]
 }

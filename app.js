@@ -60,6 +60,17 @@ function benchmark() {
   return state.data.sites.find((s) => s.plant_name === state.data.benchmark_site);
 }
 
+function siteByName(name) {
+  return state.data.sites.find((s) => s.plant_name === name);
+}
+
+function renderHeader() {
+  const sites = state.data.sites;
+  const cap = sites.reduce((a, s) => a + s.capacity_kwp, 0);
+  document.getElementById("subtitle").textContent =
+    (state.data.organization || "Solar Care") + " · " + sites.length + " High-kW Sites (" + fmt(cap, 0) + " kWp) · Snapshot: " + state.data.snapshot;
+}
+
 function renderKpis() {
   const sites = state.data.sites;
   const cap = sites.reduce((a, s) => a + s.capacity_kwp, 0);
@@ -68,12 +79,13 @@ function renderKpis() {
   const offCap = offline.reduce((a, s) => a + s.capacity_kwp, 0);
   const dec = sites.reduce((a, s) => a + s.dec_2026_kwh, 0);
   const today = sites.reduce((a, s) => a + s.today_kwh, 0);
+  const live = sites.reduce((a, s) => a + s.current_power_kw, 0);
   const b = benchmark();
   const cards = [
     { label: "Total capacity", value: fmt(cap, 0) + " kWp", hint: sites.length + " high-kW commercial sites", cls: "" },
     { label: "Online sites", value: online.length + " / " + sites.length, hint: fmt(offCap, 0) + " kWp offline · " + offline.map((s) => s.plant_name).join(", "), cls: "warn" },
     { label: "Dec 2026 fleet output", value: fmt(dec / 1000, 2) + " MWh", hint: fmt(dec, 1) + " kWh month-to-date", cls: "" },
-    { label: "Today's output", value: fmt(today, 1) + " kWh", hint: "Through 12:49 PM IST, 26 Dec 2026", cls: "" },
+    { label: "Today's output", value: fmt(today, 1) + " kWh", hint: "Live " + fmt(live, 2) + " kW · through " + state.data.snapshot, cls: "" },
     { label: "Fleet benchmark", value: fmt(b.decYield, 1) + " kWh/kWp", hint: b.plant_name + " · Dec 2026 specific yield", cls: "good" },
   ];
   document.getElementById("kpis").innerHTML = cards.map((c) =>
@@ -83,38 +95,62 @@ function renderKpis() {
 }
 
 function renderActions() {
-  const items = [
-    {
+  const bench = benchmark();
+  const rims = siteByName("Rims varam");
+  const oxy = siteByName("Oxy india");
+  const rhythm = siteByName("rhythm event gallery");
+  const twinA = siteByName("aptaveda15kw5");
+  const twinB = siteByName("aptaveda15kw3");
+  const fathi = siteByName("fathimahypermarket");
+  const rhythmGap = bench && rhythm ? Math.round((1 - rhythm.decYield / bench.decYield) * 100) : null;
+  const twinGap = twinA && twinB && twinB.decYield ? Math.round((1 - twinA.decYield / twinB.decYield) * 100) : null;
+  const items = [];
+  if (rims) {
+    const y2026 = rims.yearly_comparison_kwh && rims.yearly_comparison_kwh["2026"];
+    const y2025 = rims.yearly_comparison_kwh && rims.yearly_comparison_kwh["2025"];
+    const drop = y2025 ? Math.round((1 - y2026 / y2025) * 100) : null;
+    items.push({
       level: "critical",
       tag: "Offline · critical",
-      title: "Rims varam · 20 kWp",
-      body: "Offline about 5 days, since 21 Dec 2026 09:43 IST. 2026 output is about 51% below 2025 (12,263 kWh vs 25,006 kWh). December specific yield is 50.1 kWh/kWp.",
-    },
-    {
+      title: rims.plant_name + " · " + fmt(rims.capacity_kwp, 0) + " kWp",
+      body: rims.fault_summary + " December specific yield is " + fmt(rims.decYield, 1) + " kWh/kWp" +
+        (drop != null ? ". 2026 output is about " + drop + "% below 2025 (" + fmtInt(y2026) + " kWh vs " + fmtInt(y2025) + " kWh)." : "."),
+    });
+  }
+  if (oxy) {
+    items.push({
       level: "critical",
       tag: "Offline · critical",
-      title: "Oxy india · 33 kWp",
-      body: "Offline about 3 days, since 23 Dec 2026 13:21 IST. No production recorded today. December specific yield is 86.7 kWh/kWp.",
-    },
-    {
+      title: oxy.plant_name + " · " + fmt(oxy.capacity_kwp, 0) + " kWp",
+      body: oxy.fault_summary + " Today " + fmt(oxy.today_kwh, 1) + " kWh. December specific yield is " + fmt(oxy.decYield, 1) + " kWh/kWp.",
+    });
+  }
+  if (rhythm && bench) {
+    items.push({
       level: "watch",
       tag: "Low efficiency · faults",
-      title: "rhythm event gallery · 100 kWp",
-      body: "59.6 kWh/kWp in December, 49% below the tradehouse15kw benchmark of 117.6 kWh/kWp. 13 unread AC/grid faults, including Error 302 No AC Connection and Error 304 AC F Outrange.",
-    },
-    {
+      title: rhythm.plant_name + " · " + fmt(rhythm.capacity_kwp, 0) + " kWp",
+      body: fmt(rhythm.decYield, 1) + " kWh/kWp in December, " + rhythmGap + "% below the " + bench.plant_name +
+        " benchmark of " + fmt(bench.decYield, 1) + " kWh/kWp. " + fmtInt(rhythm.unread_faults) + " unread faults. " + rhythm.fault_summary,
+    });
+  }
+  if (twinA && twinB) {
+    items.push({
       level: "watch",
       tag: "Twin-site gap",
-      title: "aptaveda15kw5 vs aptaveda15kw3 · 15 kWp twins",
-      body: "About a 19% gap in December specific yield: 76.0 vs 94.1 kWh/kWp. Both logged 7× Error 302 No AC Connection on the same December dates (5, 7, 8, 10, 11, 13 and 19 Dec).",
-    },
-    {
+      title: twinA.plant_name + " vs " + twinB.plant_name + " · " + fmt(twinA.capacity_kwp, 0) + " kWp twins",
+      body: "About a " + twinGap + "% gap in December specific yield: " + fmt(twinA.decYield, 1) + " vs " + fmt(twinB.decYield, 1) +
+        " kWh/kWp. " + twinA.fault_summary,
+    });
+  }
+  if (fathi) {
+    items.push({
       level: "watch",
       tag: "Historical dip",
-      title: "fathimahypermarket · 33 kWp",
-      body: "Sharp October 2026 dip: 351.3 kWh against a typical 3,200–4,500 kWh. The site is online now, with December specific yield of 97.5 kWh/kWp.",
-    },
-  ];
+      title: fathi.plant_name + " · " + fmt(fathi.capacity_kwp, 0) + " kWp",
+      body: fathi.fault_summary + " December specific yield is " + fmt(fathi.decYield, 1) + " kWh/kWp.",
+    });
+  }
   document.getElementById("actions").innerHTML = items.map((it) =>
     '<article class="action ' + it.level + '"><div class="meta">' + esc(it.tag) + "</div><h3>" + esc(it.title) + "</h3><p>" + esc(it.body) + "</p></article>"
   ).join("");
@@ -345,6 +381,7 @@ function fillTrendSelect() {
 }
 
 function renderAll() {
+  renderHeader();
   renderKpis();
   renderActions();
   renderTable();
@@ -376,7 +413,7 @@ function bind() {
 
 async function boot() {
   try {
-    const res = await fetch("data.json", { cache: "no-store" });
+    const res = await fetch("data.json?ts=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("data.json " + res.status);
     const raw = await res.json();
     raw.sites = raw.sites.map(enrich);
