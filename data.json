@@ -1,8 +1,8 @@
 {
   "title": "SMART MONITORING \u2014 Commercial Solar Production & Efficiency",
   "organization": "Solar Care",
-  "snapshot": "26 Dec 2026, 4:23 PM IST",
-  "snapshot_note": "Growatt captured 26 Dec 2026, 16:20 IST (inverter upload ~15:50 IST); Deye Cloud and Solarman captured 26 Dec 2026, 16:23 IST.",
+  "snapshot": "28 Dec 2026, 4:22 PM IST",
+  "snapshot_note": "Growatt captured 28 Dec 2026, 16:19 IST (inverter uploads 15:43\u201315:49 IST); Deye Cloud and Solarman captured 28 Dec 2026, 16:20\u201316:22 IST. Some Deye monthly and lifetime values are rounded as displayed by the portal.",
   "benchmark_site": "tradehouse15kw",
   "months": [
     "Jan",
@@ -29,11 +29,11 @@
       "capacity_kwp": 100.0,
       "inverter_model": "MAX 100KTL3-X LV",
       "status": "Online",
-      "last_update": "2026-12-26 15:48:51 IST",
-      "current_power_kw": 9.95,
-      "today_kwh": 184.2,
-      "dec_2026_kwh": 6044.2,
-      "total_kwh": 315428.9,
+      "last_update": "2026-12-28 15:46:12 IST",
+      "current_power_kw": 11.82,
+      "today_kwh": 206.6,
+      "dec_2026_kwh": 6433.4,
+      "total_kwh": 315818.6,
       "monthly_2026_kwh": {
         "Jan": 9479.0,
         "Feb": 5913.3,
@@ -46,10 +46,10 @@
         "Sep": 10609.4,
         "Oct": 9055.3,
         "Nov": 6541.5,
-        "Dec": 6044.2
+        "Dec": 6433.4
       },
       "unread_faults": 14,
-      "fault_summary": "NEW since 12:15 IST: Error 302 No AC Connection at 15:38:46 IST today. Earlier: Error 302 (24 Dec 07:56); 3x Error 304 AC F Outrange in Nov; repeated Error 302 in Sep-Oct."
+      "fault_summary": "No new faults since 26 Dec 16:20 IST. Latest: Error 302 No AC Connection on 26 Dec 15:38 IST."
     },
     {
       "id": "tradehouse15kw",
@@ -61,11 +61,11 @@
       "capacity_kwp": 15.0,
       "inverter_model": "MOD 15KTL3-X",
       "status": "Online",
-      "last_update": "2026-12-26 15:48:26 IST",
-      "current_power_kw": 1.62,
-      "today_kwh": 59.4,
-      "dec_2026_kwh": 1790.8,
-      "total_kwh": 27971.7,
+      "last_update": "2026-12-28 15:43:52 IST",
+      "current_power_kw": 3.67,
+      "today_kwh": 61.5,
+      "dec_2026_kwh": 1906.0,
+      "total_kwh": 28086.9,
       "monthly_2026_kwh": {
         "Jan": 1917.1,
         "Feb": 1866.3,
@@ -78,10 +78,10 @@
         "Sep": 2386.7,
         "Oct": 2193.1,
         "Nov": 2017.0,
-        "Dec": 1790.8
+        "Dec": 1906.0
       },
       "unread_faults": 2,
-      "fault_summary": "No new faults since 12:15 IST (none today). Earlier: Error 300 AC V Outrange (21 Nov), Error 302 No AC Connection (3 Nov)."
+      "fault_summary": "No new faults since 26 Dec 16:20 IST. Earlier: Error 300 AC V Outrange (21 Nov), Error 302 No AC Connection (3 Nov)."
     },
     {
       "id": "Rims varam",
@@ -92,12 +92,12 @@
       "installed_date": "2022-06-08",
       "capacity_kwp": 20.0,
       "inverter_model": "MID 20KTL3-X",
-      "status": "Offline",
-      "last_update": "2026-12-21 09:43:27 IST",
-      "current_power_kw": 0.0,
-      "today_kwh": 0.0,
-      "dec_2026_kwh": 1001.8,
-      "total_kwh": 91066.9,
+      "status": "Online",
+      "last_update": "2026-12-28 15:47:09 IST",
+      "current_power_kw": 4.11,
+      "today_kwh": 68.1,
+      "dec_2026_kwh": 1196.9,
+      "total_kwh": 91262.0,
       "monthly_2026_kwh": {
         "Jan": 2163.3,
         "Feb": 452.6,
@@ -110,14 +110,14 @@
         "Sep": 1713.3,
         "Oct": 1546.5,
         "Nov": 1694.2,
-        "Dec": 1001.8
+        "Dec": 1196.9
       },
       "unread_faults": 0,
-      "fault_summary": "Still offline since 21 Dec 2026 09:43 IST (~5 days). No new faults since 12:15 IST. 2026 output ~50% of 2024-2025.",
+      "fault_summary": "Back online after being offline since 21 Dec 2026. One secondary alarm today, 28 Dec 13:42:01 IST.",
       "yearly_comparison_kwh": {
         "2024": 24040,
         "2025": 25006,
-        "2026": 12263
+        "2026": 12458.1
       }
     },
     {
@@ -130,11 +130,11 @@
       "capacity_kwp": 15.0,
       "inverter_model": "MOD 15KTL3-X2(Pro)",
       "status": "Online",
-      "last_update": "2026-12-26 15:50:18 IST",
-      "current_power_kw": 1.54,
-      "today_kwh": 34.4,
-      "dec_2026_kwh": 1154.7,
-      "total_kwh": 13802.0,
+      "last_update": "2026-12-28 15:45:16 IST",
+      "current_power_kw": 2.97,
+      "today_kwh": 41.2,
+      "dec_2026_kwh": 1230.7,
+      "total_kwh": 13878.0,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -147,10 +147,10 @@
         "Sep": 1797.7,
         "Oct": 1440.6,
         "Nov": 1344.3,
-        "Dec": 1154.7
+        "Dec": 1230.7
       },
-      "unread_faults": 29,
-      "fault_summary": "NEW since 12:15 IST: Error 302 No AC Connection at 14:12:20 IST today. Earlier: 7x Error 302 in Dec (5, 7, 8, 10, 11, 13, 19 Dec)."
+      "unread_faults": 30,
+      "fault_summary": "New: Error 302 No AC Connection on 27 Dec 08:39:17 IST. Earlier: Error 302 on 26 Dec 14:12 IST."
     },
     {
       "id": "aptaveda15kw3",
@@ -162,11 +162,11 @@
       "capacity_kwp": 15.0,
       "inverter_model": "MOD 15KTL3-X2(Pro)",
       "status": "Online",
-      "last_update": "2026-12-26 15:50:05 IST",
-      "current_power_kw": 1.84,
-      "today_kwh": 44.7,
-      "dec_2026_kwh": 1429.8,
-      "total_kwh": 17128.6,
+      "last_update": "2026-12-28 15:49:16 IST",
+      "current_power_kw": 1.72,
+      "today_kwh": 52.9,
+      "dec_2026_kwh": 1527.4,
+      "total_kwh": 17226.2,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -179,10 +179,10 @@
         "Sep": 2190.4,
         "Oct": 1749.8,
         "Nov": 1658.3,
-        "Dec": 1429.8
+        "Dec": 1527.4
       },
-      "unread_faults": 34,
-      "fault_summary": "NEW since 12:15 IST: Error 302 No AC Connection at 14:12:35 IST today (same time as aptaveda15kw5). Earlier: 7x Error 302 in Dec on same dates as aptaveda15kw5."
+      "unread_faults": 35,
+      "fault_summary": "New: Error 302 No AC Connection on 27 Dec 08:39:35 IST. Earlier: Error 302 on 26 Dec 14:12 IST."
     },
     {
       "id": "Sharpline motors",
@@ -194,11 +194,11 @@
       "capacity_kwp": 50.0,
       "inverter_model": null,
       "status": "Online",
-      "last_update": "2026-12-26 16:19 IST",
-      "current_power_kw": 7.37,
-      "today_kwh": 187.7,
-      "dec_2026_kwh": 5478.1,
-      "total_kwh": 41250.0,
+      "last_update": "2026-12-28 16:17 IST",
+      "current_power_kw": 12.69,
+      "today_kwh": 210.9,
+      "dec_2026_kwh": 5871.0,
+      "total_kwh": 41640.0,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -211,11 +211,11 @@
         "Sep": 7139.4,
         "Oct": 6378.3,
         "Nov": 6280.2,
-        "Dec": 5478.1
+        "Dec": 5871.0
       },
       "unread_faults": 0,
       "fault_summary": "No active alerts.",
-      "ytd_2026_kwh": 36602.1
+      "ytd_2026_kwh": 36995.0
     },
     {
       "id": "Jijiish25kw",
@@ -227,11 +227,11 @@
       "capacity_kwp": 25.0,
       "inverter_model": null,
       "status": "Online",
-      "last_update": "2026-12-26 16:23 IST",
-      "current_power_kw": 4.92,
-      "today_kwh": 105.2,
-      "dec_2026_kwh": 2520.5,
-      "total_kwh": 2530.0,
+      "last_update": "2026-12-28 16:20 IST",
+      "current_power_kw": 3.88,
+      "today_kwh": 123.5,
+      "dec_2026_kwh": 2710.0,
+      "total_kwh": 2730.0,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -244,11 +244,11 @@
         "Sep": null,
         "Oct": null,
         "Nov": null,
-        "Dec": 2520.5
+        "Dec": 2710.0
       },
       "unread_faults": 0,
       "fault_summary": "No active alerts. Newly commissioned 3 Dec 2026.",
-      "ytd_2026_kwh": 2520.5
+      "ytd_2026_kwh": 2710.0
     },
     {
       "id": "Oxy india",
@@ -260,11 +260,11 @@
       "capacity_kwp": 33.0,
       "inverter_model": null,
       "status": "Offline",
-      "last_update": "2026-12-23 13:21 IST",
+      "last_update": "2026-12-28 12:10 IST",
       "current_power_kw": 0.0,
-      "today_kwh": 0.0,
-      "dec_2026_kwh": 2862.4,
-      "total_kwh": 24620.0,
+      "today_kwh": 62.4,
+      "dec_2026_kwh": 2920.0,
+      "total_kwh": 25250.0,
       "monthly_2026_kwh": {
         "Jan": null,
         "Feb": null,
@@ -277,11 +277,11 @@
         "Sep": 4224.4,
         "Oct": 4368.6,
         "Nov": 3770.1,
-        "Dec": 2862.4
+        "Dec": 2920.0
       },
       "unread_faults": 0,
-      "fault_summary": "Offline since 23 Dec 2026 13:21 IST (~3 days). Portal still shows stale 24.07 kW / 97.5 kWh from last online day; live power and today treated as 0.",
-      "ytd_2026_kwh": 21932.0
+      "fault_summary": "Offline since 28 Dec 2026 12:10 IST. Today's 62.4 kWh was recorded before it went offline. Portal still shows stale 24.01 kW; current power shown as 0.",
+      "ytd_2026_kwh": 21989.6
     },
     {
       "id": "fathimahypermarket",
@@ -293,11 +293,11 @@
       "capacity_kwp": 33.0,
       "inverter_model": null,
       "status": "Online",
-      "last_update": "2026-12-26 16:22 IST",
-      "current_power_kw": 4.59,
-      "today_kwh": 108.1,
-      "dec_2026_kwh": 3263.8,
-      "total_kwh": 62570.0,
+      "last_update": "2026-12-28 16:20 IST",
+      "current_power_kw": 6.49,
+      "today_kwh": 102.8,
+      "dec_2026_kwh": 3469.6,
+      "total_kwh": 62770.0,
       "monthly_2026_kwh": {
         "Jan": 4059.7,
         "Feb": 3707.9,
@@ -310,11 +310,11 @@
         "Sep": 4513.9,
         "Oct": 351.3,
         "Nov": 3220.9,
-        "Dec": 3263.8
+        "Dec": 3469.6
       },
       "unread_faults": 0,
       "fault_summary": "Online. Sharp dip in Oct 2026 (351.3 kWh vs ~3,200\u20134,500 kWh typical).",
-      "ytd_2026_kwh": 39281.3
+      "ytd_2026_kwh": 39487.1
     }
   ]
 }

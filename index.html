@@ -11,9 +11,9 @@
   <header class="top">
     <div class="wrap top-inner">
       <div>
-        <p class="eyebrow">Solar Care · Commercial Operations</p>
-        <h1>SMART MONITORING — Commercial Solar Production &amp; Efficiency</h1>
-        <p class="subtitle" id="subtitle">Solar Care · 9 High-kW Sites (306 kWp) · Loading snapshot…</p>
+        <p class="eyebrow" id="eyebrow">Solar Care · Commercial Operations</p>
+        <h1 id="pageTitle">SMART MONITORING — Commercial Solar Production &amp; Efficiency</h1>
+        <p class="subtitle" id="subtitle">Loading snapshot…</p>
       </div>
       <div class="top-badge" id="statusBadge">Loading snapshot…</div>
     </div>
@@ -25,7 +25,7 @@
     <section class="card" aria-labelledby="actionsTitle">
       <div class="card-head">
         <h2 id="actionsTitle">Priority action items</h2>
-        <p>Offline plants and efficiency anomalies from the 26 Dec 2026 snapshot.</p>
+        <p id="actionsLead">Offline plants and efficiency anomalies from the current snapshot.</p>
       </div>
       <div class="actions" id="actions"></div>
     </section>
@@ -33,7 +33,7 @@
     <section class="card" aria-labelledby="tableTitle">
       <div class="card-head">
         <h2 id="tableTitle">Site comparison</h2>
-        <p>December figures are month-to-date through the snapshot. Specific yield is kWh per installed kWp.</p>
+        <p id="tableLead">Month-to-date figures through the snapshot. Specific yield is kWh per installed kWp.</p>
       </div>
       <div class="filters">
         <label>Portal
@@ -56,9 +56,9 @@
         </label>
         <label>Sort by
           <select id="sortKey">
-            <option value="decYield">Dec kWh/kWp</option>
+            <option value="decYield" id="sortYieldOpt">Month kWh/kWp</option>
             <option value="capacity_kwp">Capacity</option>
-            <option value="dec_2026_kwh">Dec kWh</option>
+            <option value="dec_2026_kwh" id="sortMonthOpt">Month kWh</option>
             <option value="today_kwh">Today kWh</option>
             <option value="loadFactor">Live % load factor</option>
             <option value="unread_faults">Faults</option>
@@ -81,8 +81,8 @@
               <th>Location</th>
               <th data-sort="capacity_kwp">kWp</th>
               <th>Status</th>
-              <th data-sort="dec_2026_kwh">Dec kWh</th>
-              <th data-sort="decYield">Dec kWh/kWp</th>
+              <th data-sort="dec_2026_kwh" id="monthKwhHead">Month kWh</th>
+              <th data-sort="decYield" id="monthYieldHead">Month kWh/kWp</th>
               <th data-sort="today_kwh">Today kWh</th>
               <th>Live kW</th>
               <th data-sort="loadFactor">Live % load</th>
@@ -98,34 +98,34 @@
     <section class="charts">
       <article class="card">
         <div class="card-head">
-          <h2>Dec 2026 specific yield ranking</h2>
-          <p>kWh/kWp, month-to-date. Dashed line is the fleet benchmark, tradehouse15kw.</p>
+          <h2 id="rankTitle">Month-to-date specific yield ranking</h2>
+          <p id="rankLead">kWh/kWp, month-to-date. Dashed line is the fleet benchmark.</p>
         </div>
-        <div id="rankChart" class="chart" role="img" aria-label="December 2026 specific yield ranking"></div>
+        <div id="rankChart" class="chart" role="img" aria-label="Month-to-date specific yield ranking"></div>
       </article>
 
       <article class="card">
         <div class="card-head">
-          <h2>2026 monthly specific yield trend</h2>
-          <p>Compare any site with tradehouse15kw (dashed benchmark).</p>
+          <h2 id="trendTitle">Monthly specific yield trend</h2>
+          <p id="trendLead">Compare any site with the dashed fleet benchmark.</p>
         </div>
         <label class="inline-label">Site
           <select id="trendSite"></select>
         </label>
-        <div id="trendChart" class="chart" role="img" aria-label="2026 monthly specific yield trend"></div>
+        <div id="trendChart" class="chart" role="img" aria-label="Monthly specific yield trend"></div>
       </article>
 
       <article class="card">
         <div class="card-head">
-          <h2>Capacity vs Dec 2026 specific yield</h2>
+          <h2 id="scatterTitle">Capacity vs month-to-date specific yield</h2>
           <p>Each point is one site. Larger plants are not automatically more efficient.</p>
         </div>
-        <div id="scatterChart" class="chart" role="img" aria-label="Capacity versus December specific yield"></div>
+        <div id="scatterChart" class="chart" role="img" aria-label="Capacity versus month-to-date specific yield"></div>
       </article>
 
       <article class="card">
         <div class="card-head">
-          <h2>Fleet-wide 2026 monthly specific yield</h2>
+          <h2 id="heatTitle">Fleet-wide monthly specific yield</h2>
           <p>Site by month, kWh/kWp. Blank cells are months before the site was producing.</p>
         </div>
         <div id="heatmap" class="heatmap-wrap"></div>
