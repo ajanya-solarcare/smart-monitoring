@@ -1,4 +1,8 @@
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH_LONG = {
+  Jan: "January", Feb: "February", Mar: "March", Apr: "April", May: "May", Jun: "June",
+  Jul: "July", Aug: "August", Sep: "September", Oct: "October", Nov: "November", Dec: "December",
+};
 
 const state = {
   data: null,
@@ -9,6 +13,40 @@ const state = {
   sortDir: "desc",
   trendSite: "rhythm event gallery",
 };
+
+function months() {
+  return (state.data && Array.isArray(state.data.months) && state.data.months.length)
+    ? state.data.months
+    : MONTHS;
+}
+
+function periodMeta() {
+  const snap = (state.data && state.data.snapshot) || "";
+  const match = snap.match(/\b(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b/);
+  const monthToken = match ? match[2] : "Dec";
+  const monthShort = monthToken.slice(0, 3);
+  const year = match ? match[3] : String(new Date().getFullYear());
+  return {
+    snapshot: snap,
+    monthShort,
+    monthLong: MONTH_LONG[monthShort] || monthToken,
+    year,
+    monthKey: monthShort.toLowerCase() + "_" + year + "_kwh",
+    monthlyKey: "monthly_" + year + "_kwh",
+  };
+}
+
+function monthKwh(site) {
+  const key = periodMeta().monthKey;
+  if (site[key] != null) return site[key];
+  if (site.dec_2026_kwh != null) return site.dec_2026_kwh;
+  return null;
+}
+
+function monthlyMap(site) {
+  const key = periodMeta().monthlyKey;
+  return site[key] || site.monthly_2026_kwh || {};
+}
 
 function fmt(n, d = 1) {
   if (n == null || Number.isNaN(n)) return "—";
@@ -22,14 +60,16 @@ function yieldOf(kwh, kwp) {
   return kwh / kwp;
 }
 function enrich(site) {
-  const decYield = yieldOf(site.dec_2026_kwh, site.capacity_kwp);
+  const periodKwh = monthKwh(site);
+  const decYield = yieldOf(periodKwh, site.capacity_kwp);
   const loadFactor = site.capacity_kwp ? (site.current_power_kw / site.capacity_kwp) * 100 : 0;
+  const monthly = monthlyMap(site);
   const monthlyYield = {};
-  for (const m of MONTHS) {
-    const v = site.monthly_2026_kwh ? site.monthly_2026_kwh[m] : null;
+  for (const m of months()) {
+    const v = monthly[m];
     monthlyYield[m] = v == null ? null : yieldOf(v, site.capacity_kwp);
   }
-  return { ...site, decYield, loadFactor, monthlyYield };
+  return { ...site, periodKwh, dec_2026_kwh: periodKwh, decYield, loadFactor, monthlyYield };
 }
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -60,15 +100,37 @@ function benchmark() {
   return state.data.sites.find((s) => s.plant_name === state.data.benchmark_site);
 }
 
-function siteByName(name) {
-  return state.data.sites.find((s) => s.plant_name === name);
-}
-
 function renderHeader() {
   const sites = state.data.sites;
   const cap = sites.reduce((a, s) => a + s.capacity_kwp, 0);
+  const org = state.data.organization || "Solar Care";
+  const period = periodMeta();
+  if (state.data.title) {
+    document.title = state.data.title;
+    document.getElementById("pageTitle").textContent = state.data.title;
+  }
+  document.getElementById("eyebrow").textContent = org + " · Commercial Operations";
   document.getElementById("subtitle").textContent =
-    (state.data.organization || "Solar Care") + " · " + sites.length + " High-kW Sites (" + fmt(cap, 0) + " kWp) · Snapshot: " + state.data.snapshot;
+    org + " · " + sites.length + " High-kW Sites (" + fmt(cap, 0) + " kWp) · Snapshot: " + period.snapshot;
+  document.getElementById("actionsLead").textContent =
+    "Offline plants and efficiency anomalies from the " + period.snapshot + " snapshot.";
+  document.getElementById("tableLead").textContent =
+    period.monthLong + " figures are month-to-date through the snapshot. Specific yield is kWh per installed kWp.";
+  document.getElementById("monthKwhHead").textContent = period.monthShort + " kWh";
+  document.getElementById("monthYieldHead").textContent = period.monthShort + " kWh/kWp";
+  document.getElementById("sortMonthOpt").textContent = period.monthShort + " kWh";
+  document.getElementById("sortYieldOpt").textContent = period.monthShort + " kWh/kWp";
+  const benchName = state.data.benchmark_site || "benchmark";
+  document.getElementById("rankTitle").textContent = period.monthShort + " " + period.year + " specific yield ranking";
+  document.getElementById("rankLead").textContent =
+    "kWh/kWp, month-to-date. Dashed line is the fleet benchmark, " + benchName + ".";
+  document.getElementById("rankChart").setAttribute("aria-label", period.monthLong + " " + period.year + " specific yield ranking");
+  document.getElementById("trendTitle").textContent = period.year + " monthly specific yield trend";
+  document.getElementById("trendLead").textContent = "Compare any site with " + benchName + " (dashed benchmark).";
+  document.getElementById("trendChart").setAttribute("aria-label", period.year + " monthly specific yield trend");
+  document.getElementById("scatterTitle").textContent = "Capacity vs " + period.monthShort + " " + period.year + " specific yield";
+  document.getElementById("scatterChart").setAttribute("aria-label", "Capacity versus " + period.monthLong + " specific yield");
+  document.getElementById("heatTitle").textContent = "Fleet-wide " + period.year + " monthly specific yield";
 }
 
 function renderKpis() {
@@ -77,16 +139,17 @@ function renderKpis() {
   const online = sites.filter((s) => s.status === "Online");
   const offline = sites.filter((s) => s.status !== "Online");
   const offCap = offline.reduce((a, s) => a + s.capacity_kwp, 0);
-  const dec = sites.reduce((a, s) => a + s.dec_2026_kwh, 0);
+  const period = periodMeta();
+  const dec = sites.reduce((a, s) => a + (s.periodKwh || 0), 0);
   const today = sites.reduce((a, s) => a + s.today_kwh, 0);
   const live = sites.reduce((a, s) => a + s.current_power_kw, 0);
   const b = benchmark();
   const cards = [
     { label: "Total capacity", value: fmt(cap, 0) + " kWp", hint: sites.length + " high-kW commercial sites", cls: "" },
-    { label: "Online sites", value: online.length + " / " + sites.length, hint: fmt(offCap, 0) + " kWp offline · " + offline.map((s) => s.plant_name).join(", "), cls: "warn" },
-    { label: "Dec 2026 fleet output", value: fmt(dec / 1000, 2) + " MWh", hint: fmt(dec, 1) + " kWh month-to-date", cls: "" },
-    { label: "Today's output", value: fmt(today, 1) + " kWh", hint: "Live " + fmt(live, 2) + " kW · through " + state.data.snapshot, cls: "" },
-    { label: "Fleet benchmark", value: fmt(b.decYield, 1) + " kWh/kWp", hint: b.plant_name + " · Dec 2026 specific yield", cls: "good" },
+    { label: "Online sites", value: online.length + " / " + sites.length, hint: fmt(offCap, 0) + " kWp offline · " + (offline.map((s) => s.plant_name).join(", ") || "none"), cls: "warn" },
+    { label: period.monthShort + " " + period.year + " fleet output", value: fmt(dec / 1000, 2) + " MWh", hint: fmt(dec, 1) + " kWh month-to-date", cls: "" },
+    { label: "Today's output", value: fmt(today, 1) + " kWh", hint: "Live " + fmt(live, 2) + " kW · through " + period.snapshot, cls: "" },
+    { label: "Fleet benchmark", value: fmt(b.decYield, 1) + " kWh/kWp", hint: b.plant_name + " · " + period.monthShort + " " + period.year + " specific yield", cls: "good" },
   ];
   document.getElementById("kpis").innerHTML = cards.map((c) =>
     '<article class="kpi ' + c.cls + '"><div class="label">' + esc(c.label) + '</div><div class="value">' + esc(c.value) + '</div><div class="hint">' + esc(c.hint) + "</div></article>"
@@ -94,66 +157,139 @@ function renderKpis() {
   document.getElementById("statusBadge").textContent = online.length + " online · " + offline.length + " offline";
 }
 
+function yearlyDrop(site) {
+  const yearly = site.yearly_comparison_kwh;
+  if (!yearly) return null;
+  const years = Object.keys(yearly).map(Number).filter((y) => yearly[y] != null).sort((a, b) => a - b);
+  if (years.length < 2) return null;
+  const current = years[years.length - 1];
+  const prev = years[years.length - 2];
+  const drop = yearly[prev] ? Math.round((1 - yearly[current] / yearly[prev]) * 100) : null;
+  if (drop == null || drop < 20) return null;
+  return { current, prev, drop, currentKwh: yearly[current], prevKwh: yearly[prev] };
+}
+
+function historicalDip(site) {
+  const monthly = monthlyMap(site);
+  const period = periodMeta();
+  const producingAll = months()
+    .map((m) => ({ month: m, kwh: monthly[m] }))
+    .filter((row) => row.kwh != null);
+  const firstMonth = producingAll.length ? producingAll[0].month : null;
+  const producing = producingAll.filter((row) => row.month !== period.monthShort && row.month !== firstMonth);
+  if (producing.length < 3) return null;
+  const values = producing.map((row) => row.kwh).sort((a, b) => a - b);
+  const median = values[Math.floor(values.length / 2)];
+  if (!median) return null;
+  const dips = producing.filter((row) => row.kwh < median * 0.4);
+  if (!dips.length) return null;
+  return { dips, median };
+}
+
+function twinGroups(sites) {
+  const groups = {};
+  for (const site of sites) {
+    const key = [site.capacity_kwp, site.location, site.installed_date, site.inverter_model || ""].join("|");
+    (groups[key] || (groups[key] = [])).push(site);
+  }
+  return Object.values(groups).filter((group) => group.length >= 2);
+}
+
 function renderActions() {
   const bench = benchmark();
-  const rims = siteByName("Rims varam");
-  const oxy = siteByName("Oxy india");
-  const rhythm = siteByName("rhythm event gallery");
-  const twinA = siteByName("aptaveda15kw5");
-  const twinB = siteByName("aptaveda15kw3");
-  const fathi = siteByName("fathimahypermarket");
-  const rhythmGap = bench && rhythm ? Math.round((1 - rhythm.decYield / bench.decYield) * 100) : null;
-  const twinGap = twinA && twinB && twinB.decYield ? Math.round((1 - twinA.decYield / twinB.decYield) * 100) : null;
+  const period = periodMeta();
+  const sites = state.data.sites;
   const items = [];
-  if (rims) {
-    const y2026 = rims.yearly_comparison_kwh && rims.yearly_comparison_kwh["2026"];
-    const y2025 = rims.yearly_comparison_kwh && rims.yearly_comparison_kwh["2025"];
-    const drop = y2025 ? Math.round((1 - y2026 / y2025) * 100) : null;
+  const covered = new Set();
+
+  for (const site of sites.filter((s) => s.status !== "Online")) {
+    covered.add(site.plant_name);
     items.push({
       level: "critical",
       tag: "Offline · critical",
-      title: rims.plant_name + " · " + fmt(rims.capacity_kwp, 0) + " kWp",
-      body: rims.fault_summary + " December specific yield is " + fmt(rims.decYield, 1) + " kWh/kWp" +
-        (drop != null ? ". 2026 output is about " + drop + "% below 2025 (" + fmtInt(y2026) + " kWh vs " + fmtInt(y2025) + " kWh)." : "."),
+      title: site.plant_name + " · " + fmt(site.capacity_kwp, 0) + " kWp",
+      body: (site.fault_summary || "Offline.") + " Today " + fmt(site.today_kwh, 1) + " kWh. " +
+        period.monthLong + " specific yield is " + fmt(site.decYield, 1) + " kWh/kWp.",
     });
   }
-  if (oxy) {
-    items.push({
-      level: "critical",
-      tag: "Offline · critical",
-      title: oxy.plant_name + " · " + fmt(oxy.capacity_kwp, 0) + " kWp",
-      body: oxy.fault_summary + " Today " + fmt(oxy.today_kwh, 1) + " kWh. December specific yield is " + fmt(oxy.decYield, 1) + " kWh/kWp.",
-    });
-  }
-  if (rhythm && bench) {
+
+  for (const site of sites) {
+    if (covered.has(site.plant_name)) continue;
+    const drop = yearlyDrop(site);
+    const lowYield = bench && site.decYield != null && site.decYield < bench.decYield * 0.7;
+    if (!drop && !lowYield) continue;
+    covered.add(site.plant_name);
+    const gap = bench && site.decYield != null ? Math.round((1 - site.decYield / bench.decYield) * 100) : null;
+    let body = (site.fault_summary ? site.fault_summary + " " : "") +
+      period.monthLong + " specific yield is " + fmt(site.decYield, 1) + " kWh/kWp";
+    if (gap != null) body += ", " + gap + "% below the " + bench.plant_name + " benchmark of " + fmt(bench.decYield, 1) + " kWh/kWp";
+    body += ".";
+    if (drop) {
+      body += " " + drop.current + " output is about " + drop.drop + "% below " + drop.prev +
+        " (" + fmtInt(drop.currentKwh) + " kWh vs " + fmtInt(drop.prevKwh) + " kWh).";
+    }
+    if (site.unread_faults) body += " " + fmtInt(site.unread_faults) + " unread faults.";
     items.push({
       level: "watch",
-      tag: "Low efficiency · faults",
-      title: rhythm.plant_name + " · " + fmt(rhythm.capacity_kwp, 0) + " kWp",
-      body: fmt(rhythm.decYield, 1) + " kWh/kWp in December, " + rhythmGap + "% below the " + bench.plant_name +
-        " benchmark of " + fmt(bench.decYield, 1) + " kWh/kWp. " + fmtInt(rhythm.unread_faults) + " unread faults. " + rhythm.fault_summary,
+      tag: drop ? "Yearly shortfall" : (site.unread_faults ? "Low efficiency · faults" : "Low efficiency"),
+      title: site.plant_name + " · " + fmt(site.capacity_kwp, 0) + " kWp",
+      body,
     });
   }
-  if (twinA && twinB) {
+
+  for (const group of twinGroups(sites)) {
+    const ranked = [...group].sort((a, b) => (a.decYield ?? Infinity) - (b.decYield ?? Infinity));
+    const low = ranked[0];
+    const high = ranked[ranked.length - 1];
+    if (!low.decYield || !high.decYield) continue;
+    const twinGap = Math.round((1 - low.decYield / high.decYield) * 100);
+    if (twinGap < 10) continue;
     items.push({
       level: "watch",
       tag: "Twin-site gap",
-      title: twinA.plant_name + " vs " + twinB.plant_name + " · " + fmt(twinA.capacity_kwp, 0) + " kWp twins",
-      body: "About a " + twinGap + "% gap in December specific yield: " + fmt(twinA.decYield, 1) + " vs " + fmt(twinB.decYield, 1) +
-        " kWh/kWp. " + twinA.fault_summary,
+      title: low.plant_name + " vs " + high.plant_name + " · " + fmt(low.capacity_kwp, 0) + " kWp twins",
+      body: "About a " + twinGap + "% gap in " + period.monthLong + " specific yield: " +
+        fmt(low.decYield, 1) + " vs " + fmt(high.decYield, 1) + " kWh/kWp. " + (low.fault_summary || ""),
     });
   }
-  if (fathi) {
+
+  for (const site of sites) {
+    if (site.status !== "Online") continue;
+    const dip = historicalDip(site);
+    const summary = site.fault_summary || "";
+    const mentionsDip = /dip/i.test(summary);
+    if (!dip && !mentionsDip) continue;
+    const dipText = dip
+      ? dip.dips.map((row) => row.month + " " + period.year + " (" + fmt(row.kwh, 1) + " kWh)").join(", ")
+      : "";
     items.push({
       level: "watch",
       tag: "Historical dip",
-      title: fathi.plant_name + " · " + fmt(fathi.capacity_kwp, 0) + " kWp",
-      body: fathi.fault_summary + " December specific yield is " + fmt(fathi.decYield, 1) + " kWh/kWp.",
+      title: site.plant_name + " · " + fmt(site.capacity_kwp, 0) + " kWp",
+      body: (summary ? summary + " " : "") +
+        (dipText ? "Low producing months: " + dipText + ". " : "") +
+        period.monthLong + " specific yield is " + fmt(site.decYield, 1) + " kWh/kWp.",
     });
   }
-  document.getElementById("actions").innerHTML = items.map((it) =>
-    '<article class="action ' + it.level + '"><div class="meta">' + esc(it.tag) + "</div><h3>" + esc(it.title) + "</h3><p>" + esc(it.body) + "</p></article>"
-  ).join("");
+
+  for (const site of sites) {
+    if (covered.has(site.plant_name)) continue;
+    const summary = site.fault_summary || "";
+    if (!/^new:/i.test(summary.trim()) && !(site.unread_faults > 0 && /new:/i.test(summary))) continue;
+    covered.add(site.plant_name);
+    items.push({
+      level: "watch",
+      tag: "New faults",
+      title: site.plant_name + " · " + fmt(site.capacity_kwp, 0) + " kWp",
+      body: summary + (site.unread_faults ? " " + fmtInt(site.unread_faults) + " unread faults." : ""),
+    });
+  }
+
+  document.getElementById("actions").innerHTML = items.length
+    ? items.map((it) =>
+      '<article class="action ' + it.level + '"><div class="meta">' + esc(it.tag) + "</div><h3>" + esc(it.title) + "</h3><p>" + esc(it.body) + "</p></article>"
+    ).join("")
+    : '<p class="footnote">No offline plants or efficiency anomalies in the ' + esc(period.snapshot) + " snapshot.</p>";
 }
 
 function yieldClass(y, bench) {
@@ -175,7 +311,7 @@ function renderTable() {
       "<td>" + esc(s.location) + "</td>" +
       '<td class="num">' + fmt(s.capacity_kwp, 0) + "</td>" +
       '<td><span class="pill ' + st + '">' + esc(s.status) + "</span></td>" +
-      '<td class="num">' + fmt(s.dec_2026_kwh, 1) + "</td>" +
+      '<td class="num">' + fmt(s.periodKwh, 1) + "</td>" +
       '<td class="num ' + yieldClass(s.decYield, bench) + '">' + fmt(s.decYield, 1) + "</td>" +
       '<td class="num">' + fmt(s.today_kwh, 1) + "</td>" +
       '<td class="num">' + fmt(s.current_power_kw, 1) + "</td>" +
@@ -245,12 +381,13 @@ function renderTrend() {
   const W = 640, H = 320, left = 48, right = 18, top = 18, bottom = 42;
   const plotW = W - left - right, plotH = H - top - bottom;
   const vals = [];
-  for (const m of MONTHS) {
+  const monthList = months();
+  for (const m of monthList) {
     if (sel.monthlyYield[m] != null) vals.push(sel.monthlyYield[m]);
     if (bench.monthlyYield[m] != null) vals.push(bench.monthlyYield[m]);
   }
   const maxY = Math.max(160, ...vals) * 1.08;
-  const x = (i) => left + (i / 11) * plotW;
+  const x = (i) => left + (i / Math.max(monthList.length - 1, 1)) * plotW;
   const y = (v) => top + plotH - (v / maxY) * plotH;
   const svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H });
   for (let t = 0; t <= 4; t++) {
@@ -259,11 +396,11 @@ function renderTrend() {
     svg.appendChild(svgEl("line", { x1: left, y1: yy, x2: W - right, y2: yy, stroke: "#e6edf2", "stroke-width": 1 }));
     svg.appendChild(svgEl("text", { x: left - 6, y: yy + 4, "text-anchor": "end", fill: "#5d6d7e", "font-size": 11 }, fmt(v, 0)));
   }
-  MONTHS.forEach((m, i) => {
+  monthList.forEach((m, i) => {
     svg.appendChild(svgEl("text", { x: x(i), y: H - 16, "text-anchor": "middle", fill: "#5d6d7e", "font-size": 11 }, m));
   });
-  const ptsB = MONTHS.map((m, i) => bench.monthlyYield[m] == null ? null : { x: x(i), y: y(bench.monthlyYield[m]), v: bench.monthlyYield[m] });
-  const ptsS = MONTHS.map((m, i) => sel.monthlyYield[m] == null ? null : { x: x(i), y: y(sel.monthlyYield[m]), v: sel.monthlyYield[m] });
+  const ptsB = monthList.map((m, i) => bench.monthlyYield[m] == null ? null : { x: x(i), y: y(bench.monthlyYield[m]), v: bench.monthlyYield[m] });
+  const ptsS = monthList.map((m, i) => sel.monthlyYield[m] == null ? null : { x: x(i), y: y(sel.monthlyYield[m]), v: sel.monthlyYield[m] });
   svg.appendChild(svgEl("path", { d: linePath(ptsB), fill: "none", stroke: "#b86a00", "stroke-width": 2.2, "stroke-dasharray": "6 4" }));
   svg.appendChild(svgEl("path", { d: linePath(ptsS), fill: "none", stroke: "#1d5fbf", "stroke-width": 2.6 }));
   ptsB.forEach((p) => { if (p) svg.appendChild(svgEl("circle", { cx: p.x, cy: p.y, r: 3, fill: "#b86a00" })); });
@@ -277,7 +414,7 @@ function renderTrend() {
   host.appendChild(svg);
   const legend = document.createElement("div");
   legend.className = "legend";
-  legend.innerHTML = '<span><i class="swatch" style="background:#1d5fbf"></i>' + esc(sel.plant_name) + '</span><span><i class="swatch" style="background:#b86a00"></i>tradehouse15kw benchmark (dashed)</span>';
+  legend.innerHTML = '<span><i class="swatch" style="background:#1d5fbf"></i>' + esc(sel.plant_name) + '</span><span><i class="swatch" style="background:#b86a00"></i>' + esc(state.data.benchmark_site) + " benchmark (dashed)</span>";
   host.appendChild(legend);
 }
 
@@ -352,13 +489,14 @@ function renderHeatmap() {
   const host = document.getElementById("heatmap");
   const rows = [...filteredSites()].sort((a, b) => b.decYield - a.decYield);
   const vals = [];
-  rows.forEach((s) => MONTHS.forEach((m) => { if (s.monthlyYield[m] != null) vals.push(s.monthlyYield[m]); }));
+  const monthList = months();
+  rows.forEach((s) => monthList.forEach((m) => { if (s.monthlyYield[m] != null) vals.push(s.monthlyYield[m]); }));
   const min = vals.length ? Math.min(...vals) : 0;
   const max = vals.length ? Math.max(...vals) : 1;
-  let html = '<table class="heatmap"><thead><tr><th class="site">Site</th>' + MONTHS.map((m) => "<th>" + m + "</th>").join("") + "</tr></thead><tbody>";
+  let html = '<table class="heatmap"><thead><tr><th class="site">Site</th>' + monthList.map((m) => "<th>" + m + "</th>").join("") + "</tr></thead><tbody>";
   rows.forEach((s) => {
     html += '<tr><td class="site">' + esc(s.plant_name) + "</td>";
-    MONTHS.forEach((m) => {
+    monthList.forEach((m) => {
       const v = s.monthlyYield[m];
       if (v == null) html += '<td class="empty">—</td>';
       else {
@@ -380,6 +518,14 @@ function fillTrendSelect() {
   sel.innerHTML = names.map((n) => '<option value="' + esc(n) + '"' + (n === state.trendSite ? " selected" : "") + ">" + esc(n) + "</option>").join("");
 }
 
+function fillPortalFilter() {
+  const sel = document.getElementById("portalFilter");
+  const groups = [...new Set(state.data.sites.map((s) => s.portal_group).filter(Boolean))];
+  sel.innerHTML = '<option value="all">All</option>' + groups.map((g) =>
+    '<option value="' + esc(g) + '"' + (g === state.portal ? " selected" : "") + ">" + esc(g) + "</option>"
+  ).join("");
+}
+
 function renderAll() {
   renderHeader();
   renderKpis();
@@ -389,7 +535,7 @@ function renderAll() {
   renderTrend();
   renderScatter();
   renderHeatmap();
-  document.getElementById("footnote").textContent = state.data.snapshot_note + " December values are month-to-date. Specific yield = energy (kWh) ÷ installed capacity (kWp). Live % load factor = current power ÷ capacity.";
+  document.getElementById("footnote").textContent = state.data.snapshot_note + " " + periodMeta().monthLong + " values are month-to-date. Specific yield = energy (kWh) ÷ installed capacity (kWp). Live % load factor = current power ÷ capacity.";
 }
 
 function bind() {
@@ -416,9 +562,11 @@ async function boot() {
     const res = await fetch("data.json?ts=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("data.json " + res.status);
     const raw = await res.json();
+    state.data = raw;
     raw.sites = raw.sites.map(enrich);
     state.data = raw;
     fillTrendSelect();
+    fillPortalFilter();
     bind();
     renderAll();
   } catch (err) {
